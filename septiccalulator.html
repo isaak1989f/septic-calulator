@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Alberta Septic System Designer (SOP 2021)</title>
+<style>
+  :root{ --bg:#0b0f14; --card:#121821; --ink:#e6eef7; --muted:#9fb3c8; --accent:#5ac8fa; --ok:#2ecc71; --warn:#ffb020; --bad:#ff5d5d; --line:#223040; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+  header{padding:24px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:linear-gradient(#0b0f14 80%, rgba(11,15,20,0))}
+  h1{margin:0;font-size:20px;letter-spacing:.2px}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+  .grid{display:grid;gap:16px}
+  .two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+  input[type="number"], select, input[type="text"]{ width:100%;padding:10px 12px;background:#0c121a;border:1px solid var(--line);border-radius:10px;color:var(--ink);outline:none; }
+  input[type="checkbox"]{transform:scale(1.2);margin-right:8px}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#00131d;border:0;padding:12px 16px;border-radius:12px;font-weight:600;cursor:pointer}
+  .btn.secondary{background:#182233;color:var(--ink);border:1px solid var(--line)}
+  .btn.print{background:#22c55e;color:#00200d}
+  .muted{color:var(--muted);font-size:13px}
+  .out{display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c121a}
+  .out b{font-size:14px}
+  .ok{color:var(--ok)} .warn{color:var(--warn)} .bad{color:var(--bad)}
+  details{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0c121a}
+  summary{cursor:pointer;font-weight:600}
+  .ref{font-size:12px;color:var(--muted)}
+  .hl{border-left:3px solid var(--accent);padding-left:10px}
+  .section-title{font-weight:700;margin:6px 0 10px}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:#0c121a;color:var(--muted);font-size:12px}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .kpi{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;background:#0c121a}
+  .kpi h3{margin:0 0 6px 0;font-size:12px;color:var(--muted)}
+  .kpi .val{font-size:18px;font-weight:700}
+  .right{float:right}
+  footer{margin-top:32px;color:var(--muted);font-size:12px}
+  #report{display:none} #report.show{display:block}
+  #report .title{font-size:22px;font-weight:800;margin-bottom:6px}
+  #report .sub{color:#4aa3d5}
+  #report table{width:100%;border-collapse:collapse;margin-top:12px}
+  #report th,#report td{border:1px solid #d0d7e2;padding:8px;text-align:left;color:#0b0f14}
+  #report .note{margin-top:8px;font-size:12px;color:#0b0f14}
+  @media print{ header,.no-print{display:none!important} body{background:#fff;color:#000} .wrap{padding:0} #report{display:block!important} #report .card{border:0} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Alberta Septic System Designer <span class="pill">SOP 2021</span></h1>
+    <div class="muted">Imperial basis: 1.5 persons/BR • Peak 75 IG/ppd • Average 50 IG/ppd • Tank adds 88 IG/person (sludge+scum)</div>
+  </div>
+</header>
+
+<div class="wrap grid two">
+  <!-- Inputs -->
+  <section class="card">
+    <div class="section-title">1) Project & Dwelling</div>
+    <div class="grid two">
+      <div><label>Project name (for report)</label><input id="projectName" type="text" placeholder="e.g., Smith Residence" /></div>
+      <div><label>Location (legal/municipality)</label><input id="location" type="text" placeholder="County / Legal" /></div>
+      <div><label>Bedrooms</label><input id="bedrooms" type="number" min="1" max="10" value="4" /></div>
+      <div><label>Bathrooms (record only)</label><input id="bathrooms" type="number" min="1" max="10" value="3" /></div>
+      <div><label>Total plumbing fixture units (FUs)</label><input id="fixtureUnits" type="number" min="0" value="28" /></div>
+      <div><label>Current occupants (blank = 1.5×BR)</label><input id="currentOcc" type="number" min="0" placeholder="auto" /></div>
+      <div><label>Garbage grinder?</label><div class="row"><input id="garbageGrinder" type="checkbox" /> <span class="muted">Adds 5% to peak flow</span></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-title">2) Soil & Layout</div>
+    <div class="grid two">
+      <div><label>Effluent level</label><select id="effluentLevel"><option value="primary">Primary</option><option value="secondary">Secondary</option></select></div>
+      <div><label>System type</label><select id="systemType"><option value="trench">Trench</option><option value="mound">Mound</option><option value="at-grade">At-Grade</option></select></div>
+      <div><label>Soil loading rate (IG/ft²/day)</label><input id="soilRate" type="number" value="0.45" /></div>
+      <div><label>Depth to limiting layer (in)</label><input id="depthLimitIn" type="number" value="60" /></div>
+      <div><label>Trench bottom width (ft)</label><input id="trenchWidthFt" type="number" value="3" /></div>
+      <div><label>Max lateral length (ft)</label><input id="lateralLenFt" type="number" max="65" value="65" /><div class="muted">Per Alberta SOP: <b>max 65 ft</b> per lateral.</div></div>
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <section class="card">
+    <div class="section-title">3) Calculate</div>
+    <div class="row no-print"><button class="btn" id="calcBtn">Calculate</button><button class="btn secondary" id="clearBtn">Clear</button></div>
+    <div class="kpis">
+      <div class="kpi"><h3>Peak daily flow</h3><div class="val" id="kpiFlow">—</div></div>
+      <div class="kpi"><h3>Average flows</h3><div class="val" id="kpiAvg">—</div></div>
+      <div class="kpi"><h3>Tank capacity</h3><div class="val" id="kpiTank">—</div></div>
+      <div class="kpi"><h3>Required soil area</h3><div class="val" id="kpiArea">—</div></div>
+    </div>
+    <div class="grid two">
+      <div class="out"><div><b>Trench layout</b></div><div id="trenchPlan">—</div></div>
+      <div class="out"><div><b>Vertical sep.</b></div><div id="vertSep">—</div></div>
+      <div class="out"><div><b>Distribution</b></div><div id="pdSummary">—</div></div>
+    </div>
+  </section>
+</div>
+
+<!-- Distribution -->
+<div class="wrap grid two">
+  <section class="card">
+    <div class="section-title">Pressure Distribution</div>
+    <div class="grid three">
+      <div><label>Orifice dia (in)</label><select id="orificeDiaIn"><option value="0.125">1/8"</option><option value="0.1875">3/16"</option><option value="0.25">1/4"</option></select></div>
+      <div><label>Orifice spacing (ft)</label><input id="orificeSpacingFt" type="number" value="2" /></div>
+      <div><label>Head over orifices (ft)</label><input id="headFt" type="number" value="5" /></div>
+      <div><label>Doses per day</label><input id="dosesPerDay" type="number" value="12" /></div>
+      <div><label>Dose tank safety factor</label><input id="doseSF" type="number" value="2" /></div>
+    </div>
+  </section>
+</div>
+
+<!-- Report -->
+<div class="wrap">
+  <section class="card">
+    <div class="section-title">4) Report</div>
+    <div class="row no-print"><button class="btn print" id="makeReport">Generate Report</button><button class="btn secondary" id="printBtn">Print</button></div>
+    <div id="report" class="card" style="background:#fff;color:#0b0f14;margin-top:12px">
+      <div class="title">Onsite Wastewater Design Summary</div>
+      <div class="sub" id="r_project">Project: —</div>
+      <div class="muted" id="r_location">Location: —</div>
+      <table id="r_table"></table>
+    </div>
+  </section>
+</div>
+
+<script>
+// --- Constants ---
+const L_PER_IMP_GAL=4.54609,PERSONS_PER_BEDROOM=1.5,PEAK_IG_PER_PERSON=75,AVG_IG_PER_PERSON=50,SLUDGE_SCUM_IG_PER_PERSON=88,IG_PER_FU_OVER=11,TUB_THRESHOLD_IG=74.8,SHOWER_STEP_IG=11;
+const FT3_TO_IG=6.2288,G_FTPS2=32.174,DEFAULT_CD=0.62;
+
+// --- Helpers ---
+function round(n,d=2){const m=Math.pow(10,d);return Math.round(n*m)/m;}
+function fuThreshold(br){return br<=3?25:28;}
+function igToL(ig){return ig*L_PER_IMP_GAL;}
+
+// --- Core calcs ---
+function calcPeakIG(){
+  const br = +document.getElementById('bedrooms').value||0;
+  const fu = +document.getElementById('fixtureUnits').value||0;
+  const grinder = document.getElementById('garbageGrinder').checked;
+  let peak = br*PERSONS_PER_BEDROOM*PEAK_IG_PER_PERSON;
+  peak += Math.max(0, fu - fuThreshold(br)) * IG_PER_FU_OVER;
+  if (grinder) peak *= 1.05;
+  return peak;
+}
+function averages(){
+  const br = +document.getElementById('bedrooms').value||0;
+  const occMax=br*PERSONS_PER_BEDROOM;
+  const occCur = +document.getElementById('currentOcc').value>0? +document.getElementById('currentOcc').value : occMax;
+  return {avgMax:occMax*AVG_IG_PER_PERSON, avgCur:occCur*AVG_IG_PER_PERSON, occMax, occCur};
+}
+function tankReq(peak){
+  const br = +document.getElementById('bedrooms').value||0;
+  const persons=br*PERSONS_PER_BEDROOM;
+  const minIG=(br<=3?3360:br==4?4260:br==5?5220:6130)/L_PER_IMP_GAL;
+  const reqIG=peak + persons*SLUDGE_SCUM_IG_PER_PERSON;
+  return {minIG, reqIG, govIG: Math.max(minIG, reqIG)};
+}
+function vertical(depth,eff,sys){const req=sys==='mound'?36:(eff==='primary'?59:36);return{req,avail:depth,ok:depth>=req};}
+function orificeFlowIGPM(diaIn,headFt){const area=Math.PI*Math.pow(diaIn/12,2)/4;const q=DEFAULT_CD*area*Math.sqrt(2*G_FTPS2*headFt);return q*FT3_TO_IG*60;}
+function pressureDist(laterals,lenFt){
+  const dia=parseFloat(document.getElementById('orificeDiaIn').value);
+  const spacing=parseFloat(document.getElementById('orificeSpacingFt').value);
+  const head=parseFloat(document.getElementById('headFt').value);
+  const doses=parseInt(document.getElementById('dosesPerDay').value)||12;
+  const effLen=Math.min(lenFt||0,65);
+  const perLat=Math.max(1,Math.ceil(effLen/spacing)+1);
+  const total=perLat*laterals;
+  const qOr=orificeFlowIGPM(dia,head);
+  const totalQ=qOr*total;
+  const doseVol=calcPeakIG()/doses;
+  return{laterals,effLen,perLat,total,qOr,totalQ,doses,doseVol,run:totalQ>0?(doseVol/totalQ):0,minTank:doseVol*(+document.getElementById('doseSF').value||2)};
+}
+
+// --- UI calc + paint ---
+function calcAll(){
+  const br=+document.getElementById('bedrooms').value||0;
+  const peak=calcPeakIG();
+  const avg=averages();
+  const soilR=+document.getElementById('soilRate').value||0.45;
+  const area=peak/Math.max(soilR,0.00001);
+  const width=+document.getElementById('trenchWidthFt').value||3;
+  const len=Math.min(+document.getElementById('lateralLenFt').value||65,65);
+  const laterals=Math.max(1,Math.ceil(area/(width*len)));
+  const tank=tankReq(peak);
+  const vs=vertical(+document.getElementById('depthLimitIn').value,document.getElementById('effluentLevel').value,document.getElementById('systemType').value);
+
+  // KPIs
+  document.getElementById('kpiFlow').textContent = `${round(peak)} IG/day (≈ ${round(igToL(peak))} L/day)`;
+  document.getElementById('kpiAvg').textContent  = `Avg @ max: ${round(avg.avgMax)} IG/day • Avg @ current (${round(avg.occCur)}): ${round(avg.avgCur)} IG/day`;
+  document.getElementById('kpiTank').textContent = `${round(tank.govIG)} IG`;
+  document.getElementById('kpiArea').textContent = `${round(area)} ft²`;
+
+  // Layout & VS
+  document.getElementById('trenchPlan').textContent = `${laterals} laterals @ ~${round(len)} ft × ${width} ft`;
+  document.getElementById('vertSep').innerHTML = `<span class="${vs.ok?'ok':(vs.avail>0?'warn':'bad')}">${vs.ok?'OK':'Check'}</span> — req ${vs.req}" • avail ${vs.avail}"`;
+
+  // Distribution
+  const pd=pressureDist(laterals,len);
+  document.getElementById('pdSummary').innerHTML = `${pd.laterals} laterals @ ${round(pd.effLen)} ft • ~${pd.perLat}/lat • total ${pd.total}<br>`+
+    `≈ ${round(pd.qOr,2)} IGPM/orifice (total ≈ ${round(pd.totalQ,2)} IGPM)<br>`+
+    `${pd.doses} doses/day • dose ≈ ${round(pd.doseVol)} IG • run ≈ ${round(pd.run,2)} min • tank ≈ ${round(pd.minTank)} IG`;
+
+  return {br, peak, avg, soilR, area, width, len, laterals, tank, vs, pd};
+}
+
+// --- Report & print ---
+function makeReport(){
+  const r = calcAll();
+  document.getElementById('r_project').textContent = 'Project: ' + (document.getElementById('projectName').value||'—');
+  document.getElementById('r_location').textContent = 'Location: ' + (document.getElementById('location').value||'—');
+
+  // Linear loading helper (not shown in KPIs): IG/ft/day
+  const totalLen = r.laterals * r.len; // ft
+  const llrApplied = totalLen>0 ? (r.peak/totalLen) : 0; // IG/ft/day
+  const llrGuide = r.soilR * r.width; // IG/ft/day (width × soil rate)
+
+  const tbl = document.getElementById('r_table');
+  tbl.innerHTML = `
+    <tr><th colspan="2">Flows</th></tr>
+    <tr><td>Peak daily</td><td>${round(r.peak)} IG/day (≈ ${round(igToL(r.peak))} L/day)</td></tr>
+    <tr><td>Average @ max (${round(r.avg.occMax)} persons)</td><td>${round(r.avg.avgMax)} IG/day</td></tr>
+    <tr><td>Average @ current (${round(r.avg.occCur)} persons)</td><td>${round(r.avg.avgCur)} IG/day</td></tr>
+
+    <tr><th colspan="2">Tank</th></tr>
+    <tr><td>Required (peak + 88 IG/person)</td><td>${round(r.tank.reqIG|| (r.peak + r.br*PERSONS_PER_BEDROOM*SLUDGE_SCUM_IG_PER_PERSON))} IG</td></tr>
+    <tr><td>Minimum by bedrooms</td><td>${round(r.tank.minIG)} IG</td></tr>
+    <tr><td><b>Governing capacity</b></td><td><b>${round(r.tank.govIG)} IG</b></td></tr>
+
+    <tr><th colspan="2">Soil & Layout</th></tr>
+    <tr><td>Soil rate</td><td>${r.soilR} IG/ft²/day</td></tr>
+    <tr><td>Required infiltration area</td><td>${round(r.area)} ft²</td></tr>
+    <tr><td>Layout</td><td>${r.laterals} laterals × ~${round(r.len)} ft × ${r.width} ft</td></tr>
+    <tr><td>Linear loading helper</td><td>${round(llrApplied,2)} IG/ft/day (guide ≈ ${round(llrGuide,2)} IG/ft/day)</td></tr>
+
+    <tr><th colspan="2">Distribution</th></tr>
+    <tr><td>Orifices</td><td>${r.pd.laterals} laterals • ~${r.pd.perLat}/lat • total ${r.pd.total}</td></tr>
+    <tr><td>Hydraulics</td><td>${round(r.pd.qOr,2)} IGPM/orifice (total ≈ ${round(r.pd.totalQ,2)} IGPM)</td></tr>
+    <tr><td>Dosing</td><td>${r.pd.doses} doses/day • dose ≈ ${round(r.pd.doseVol)} IG • run ≈ ${round(r.pd.run,2)} min • min dose tank ≈ ${round(r.pd.minTank)} IG</td></tr>
+
+    <tr><th colspan="2">Vertical Separation</th></tr>
+    <tr><td>Required</td><td>${r.vs.req} in</td></tr>
+    <tr><td>Available</td><td>${r.vs.avail} in</td></tr>
+    <tr><td>Status</td><td>${r.vs.ok? 'Meets minimum' : 'Does NOT meet minimum'}</td></tr>
+  `;
+  document.getElementById('report').classList.add('show');
+}
+
+function clearAll(){
+  const defaults={projectName:'',location:'',bedrooms:4,bathrooms:3,fixtureUnits:28,currentOcc:'',garbageGrinder:false,effluentLevel:'primary',systemType:'trench',soilRate:0.45,depthLimitIn:60,trenchWidthFt:3,lateralLenFt:65,orificeDiaIn:'0.125',orificeSpacingFt:2,headFt:5,dosesPerDay:12,doseSF:2};
+  for(const [id,val] of Object.entries(defaults)){
+    const el=document.getElementById(id); if(!el) continue;
+    if(el.type==='checkbox') el.checked=!!val; else el.value=val;
+  }
+  ['kpiFlow','kpiAvg','kpiTank','kpiArea','trenchPlan','vertSep','pdSummary'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('r_table').innerHTML='';
+  document.getElementById('r_project').textContent='Project: —';
+  document.getElementById('r_location').textContent='Location: —';
+  document.getElementById('report').classList.remove('show');
+}
+
+// --- Wire up ---
+document.getElementById('calcBtn').addEventListener('click', calcAll);
+document.getElementById('clearBtn').addEventListener('click', clearAll);
+document.getElementById('makeReport').addEventListener('click', makeReport);
+document.getElementById('printBtn').addEventListener('click', ()=>{ if(!document.getElementById('report').classList.contains('show')) makeReport(); window.print(); });
+
+// Initial calc
+calcAll();
+</script>
+</body>
+</html>
